@@ -1,0 +1,4 @@
+model,term,coef,se,p,N,countries
+linear,gini_lag,0.16098,0.12467,0.19886,588,134
+quadratic,gini_lag,-0.20864,0.65902,0.75205,588,134
+quadratic,gini_lag_sq,0.00447,0.00791,0.57329,588,134

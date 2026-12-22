@@ -1,0 +1,9 @@
+specification,obs_in,countries_in,countries_gr,years,mg_poly_order,turning_point_min,turning_point_max,effect_gini30,effect_gini40,effect_gini50,effect_gini60
+Main,4137,169,99,34,3,38.5,54.1,-1.14,0.18,0.53,-1.82
+Years up to 2010,4137,169,54,21,0,,,-0.01,-0.01,-0.01,-0.01
+No outlier screen,4532,171,129,34,3,38.2,57.7,-0.82,0.17,0.67,-0.46
+Forced linear,4137,169,99,34,1,,,0.02,0.03,0.04,0.06
+Forced quadratic,4137,169,99,34,2,24.3,,0.03,0.1,0.2,0.32
+Forced cubic,4137,169,99,34,3,38.6,54.4,-1.41,0.21,0.7,-2.05
++ education quality,4137,169,99,24,1,,,-0.45,-0.56,-0.66,-0.76
++ capital-account openness,4137,169,99,34,3,38.7,55.6,-1.13,0.16,0.66,-1.21

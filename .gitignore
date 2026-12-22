@@ -1,0 +1,11 @@
+# Raw and built data are not redistributed (see data/README.md)
+data/raw/
+data/clean/
+data/panel_full.csv
+# Stata / Python by-products
+output/stata_work/
+output/stata_log.txt
+__pycache__/
+.venv/
+.DS_Store
+stata/output/

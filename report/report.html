@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inequality and Growth: Is the Relationship Non-Linear?</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  body { font-family: "Georgia", "Times New Roman", serif; font-size: 10.5pt; line-height: 1.5; color: #1f2937; }
+  h1 { font-size: 20pt; margin: 0 0 4px 0; line-height: 1.2; }
+  .byline { color: #6b7280; font-size: 10pt; margin-bottom: 18px; }
+  h2 { font-size: 13pt; margin: 22px 0 6px 0; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; }
+  h3 { font-size: 11pt; margin: 14px 0 4px 0; }
+  p { margin: 0 0 8px 0; text-align: justify; }
+  .abstract { background: #f3f4f6; padding: 10px 14px; border-left: 3px solid #2563eb; margin-bottom: 14px; }
+  table { page-break-inside: avoid; border-collapse: collapse; width: 100%; font-family: "Helvetica", "Arial", sans-serif; font-size: 8.8pt; margin: 6px 0 4px 0; }
+  th, td { padding: 3px 6px; text-align: right; border-bottom: 1px solid #e5e7eb; }
+  th { border-bottom: 1.5px solid #6b7280; font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+  .note { font-size: 8.5pt; color: #6b7280; margin-bottom: 12px; }
+  figure { margin: 10px 0 12px 0; text-align: center; page-break-inside: avoid; }
+  figure img { width: 88%; }
+  figcaption { font-size: 9pt; color: #4b5563; margin-top: 2px; }
+  .eq { text-align: center; font-style: italic; margin: 6px 0 8px 0; }
+  ul { margin: 0 0 8px 0; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .pb { page-break-before: always; }
+  .refs p { text-align: left; padding-left: 18px; text-indent: -18px; font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<h1>Inequality and Growth: Is the Relationship Non-Linear?</h1>
+<div class="byline">Giulia Testa · Revised version of a group project, University of Edinburgh (2026) · Stata and Python code: github.com/Giulia107/inequality-and-growth</div>
+
+<div class="abstract">
+<p><b>Abstract.</b> I estimate the relationship between income inequality and GDP per capita for 99 countries over 1990–2023 with the two-step mean-group method of Grigoli and Robles (2017). The panel combines six public sources: SWIID, the Penn World Table, the World Bank, the IMF World Economic Outlook, Lee and Lee (2025) and Chinn–Ito. The estimated relationship is cubic, with two turning points. Higher inequality goes with lower income below a net Gini of 38.5, with higher income between 38.5 and 54.1, and with sharply lower income above 54.1. The turning points are stable when any single high-leverage country is dropped, when outliers are kept, and when capital-account openness is added. They disappear, however, when the sample ends in 2010 or when an education-quality control is added. A pooled fixed-effects regression and a Banerjee–Duflo five-year panel find only weak or no evidence of a relationship.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>Whether inequality helps or hurts economic development is one of the oldest questions in growth economics. Theory points both ways. Inequality can raise saving and investment, and it can strengthen incentives. It can also hold back human-capital accumulation when credit markets are imperfect, and it can fuel political instability and redistributive conflict. Empirical work is just as divided: cross-country regressions tend to find a negative effect, while panel studies with country fixed effects often find a positive or insignificant one (Banerjee and Duflo, 2003).</p>
+<p>Grigoli and Robles (2017) argue that part of this disagreement comes from forcing the same effect on every country. Their two-step method lets the effect of inequality differ across countries and then asks how it varies with the level of inequality. They find an "inequality overhang": the effect becomes negative once the net Gini passes about 27. This report applies their method to an updated panel covering 1990–2023 and tests how robust the result is.</p>
+
+<h2>2. Data</h2>
+<p>The annual panel merges six public sources on ISO3 country codes. The SWIID 9.91 provides the net (disposable-income) and market Gini (Solt, 2020). GDP per capita is real output-side GDP divided by population from the Penn World Table 11.0. Initial income is its log in the first year from 1990. The controls follow Grigoli and Robles: trade openness and the terms of trade (World Bank WDI), total investment as a share of GDP (IMF WEO) and population growth (WDI). Two further variables are used only in robustness checks: education quality for the 15–19 cohort (harmonised test scores, Lee and Lee, 2025) and the Chinn–Ito index of capital-account openness.</p>
+<p>The merged panel has <b>4,532 country-years for 171 countries</b>. Country-years outside 1.5 times the interquartile range of GDP per capita, investment or population growth are removed as outliers. Missing values are never treated as outliers. This leaves a main sample of <b>4,137 observations for 169 countries</b> (Table 1).</p>
+
+<table>
+<tr><th>Variable</th><th>N</th><th>Mean</th><th>SD</th><th>Min</th><th>Median</th><th>Max</th></tr>
+<tr><td>Net Gini</td><td>4,137</td><td>38.9</td><td>8.5</td><td>19.2</td><td>38.6</td><td>65.4</td></tr>
+<tr><td>Market Gini</td><td>4,137</td><td>46.1</td><td>6.2</td><td>28.8</td><td>46.1</td><td>72.6</td></tr>
+<tr><td>GDP per capita (PPP US$)</td><td>4,137</td><td>17,006</td><td>16,010</td><td>167</td><td>10,996</td><td>64,061</td></tr>
+<tr><td>Trade openness (% of GDP)</td><td>3,800</td><td>78.6</td><td>45.7</td><td>11.1</td><td>67.6</td><td>404.8</td></tr>
+<tr><td>Terms of trade (2015 = 100)</td><td>3,610</td><td>100.5</td><td>22.6</td><td>20.1</td><td>99.8</td><td>364.6</td></tr>
+<tr><td>Total investment (% of GDP)</td><td>3,928</td><td>23.2</td><td>6.7</td><td>5.7</td><td>22.6</td><td>41.2</td></tr>
+<tr><td>Population growth (%)</td><td>4,137</td><td>1.30</td><td>1.23</td><td>−2.34</td><td>1.27</td><td>4.98</td></tr>
+</table>
+<div class="note">Table 1. Descriptive statistics, main sample (1990–2023).</div>
+
+<h2>3. Method</h2>
+<p>Grigoli and Robles (2017) start from the observation that a pooled panel regression of income on inequality is biased when the true effect differs across countries. Their method has two steps.</p>
+<h3>Sample restrictions</h3>
+<p>For each country I keep the longest run of consecutive years and drop countries with fewer than 20 years. Then I drop countries whose net Gini is stationary, because the first step is a long-run levels regression that needs both series to be integrated. A country is dropped when augmented Dickey–Fuller tests, with and without a trend and with the lag length chosen by BIC, both reject a unit root at 1%. This removes Belarus, Ethiopia and North Macedonia and leaves <b>99 countries</b>.</p>
+<h3>Step 1: country-specific effects</h3>
+<p class="eq">ln y<sub>it</sub> = α<sub>i</sub> + β<sub>i</sub> Gini<sub>it</sub> + u<sub>it</sub></p>
+<p>Each country's time series gives a slope β<sub>i</sub>. The slopes vary widely: their median is −0.04 and 57% are negative.</p>
+<h3>Step 2: how the effect varies with inequality</h3>
+<p class="eq">β<sub>i</sub> = c<sub>0,s</sub> + c<sub>1,s</sub> Gini<sub>is</sub> + c<sub>2,s</sub> Gini<sub>is</sub><sup>2</sup> + c<sub>3,s</sub> Gini<sub>is</sub><sup>3</sup> + E<sub>s</sub>′R<sub>is</sub> + v<sub>is</sub></p>
+<p>For each year s I regress the β<sub>i</sub> on a polynomial in that year's Gini and the controls R (initial income, trade openness, terms of trade, investment and population growth). The order is chosen general-to-specific: start from the cubic and drop the highest term while it is not significant at 5%. Years with fewer than 30 countries are skipped, which leaves 34 cross-sections. The coefficients are then averaged across years (mean-group estimator), with t-statistics equal to √T times the mean yearly t-statistic. The same general-to-specific rule is applied to the averaged polynomial. Finally the average relationship y(G) = θ<sub>0</sub>G + c̄<sub>1</sub>G<sup>2</sup> + c̄<sub>2</sub>G<sup>3</sup> + c̄<sub>3</sub>G<sup>4</sup> is rebuilt, where θ<sub>0</sub> combines the intercept and the controls at their sample means. Its turning points are found where the derivative changes sign.</p>
+
+<h2>4. Results</h2>
+<p>The cubic term is significant in 22 of the 34 yearly regressions. A quadratic is chosen in 4 years, a linear term in 1 and no polynomial in 7. In the mean-group average all three polynomial terms are highly significant (Table 2), so the average relationship is cubic.</p>
+
+<table>
+<tr><th>Mean-group coefficient</th><th>Estimate</th><th>t-statistic</th></tr>
+<tr><td>Constant (c<sub>0</sub>)</td><td>6.379</td><td>10.52</td></tr>
+<tr><td>Gini (c<sub>1</sub>)</td><td>−0.4441</td><td>−12.22</td></tr>
+<tr><td>Gini² (c<sub>2</sub>)</td><td>0.0100</td><td>13.10</td></tr>
+<tr><td>Gini³ (c<sub>3</sub>)</td><td>−0.000072</td><td>−11.80</td></tr>
+<tr><td>Initial income</td><td>0.0226</td><td>5.92</td></tr>
+<tr><td>Trade openness</td><td>0.0006</td><td>1.00</td></tr>
+<tr><td>Terms of trade</td><td>−0.0026</td><td>−8.21</td></tr>
+<tr><td>Total investment</td><td>0.0038</td><td>4.11</td></tr>
+<tr><td>Population growth</td><td>−0.0167</td><td>−0.58</td></tr>
+</table>
+<div class="note">Table 2. Mean-group estimates of step 2 (99 countries, 34 yearly cross-sections, 1990–2023). The terms of trade equal 100 for every country in the base year 2015, so they are dropped from that year's regression.</div>
+
+<figure><img src="../output/figures/fig1_average_relationship.png"><figcaption>Figure 1. Average conditional relationship between the net Gini and ln GDP per capita (centred at the mean Gini).</figcaption></figure>
+
+<p>Figure 1 shows the shape. The relationship falls up to a net Gini of <b>38.5</b> (local minimum), rises up to <b>54.1</b> (local maximum) and then falls steeply. Figure 2 shows the slope: negative below 38.5, positive between 38.5 and 54.1, negative above 54.1. Because step 1 compares income and inequality within countries over time, the result describes long-run co-movement rather than a causal effect. The sign changes are more informative than the size of the slopes.</p>
+
+<figure><img src="../output/figures/fig2_marginal_effect.png"><figcaption>Figure 2. Slope of the average relationship (effect of one more Gini point).</figcaption></figure>
+
+<p>The steep negative branch at very high inequality is in line with the inequality overhang of Grigoli and Robles. The pattern at lower levels differs from theirs: they find a negative effect above a net Gini of about 27, while here the slope is negative only up to 38.5 and positive in the middle range, where most Latin American and many African and Asian countries in the sample lie. The high-inequality branch rests on few countries. Only four (Botswana, Eswatini, South Africa and Namibia) have an average Gini above 54, which is why the local maximum is sensitive to dropping Namibia (Section 5).</p>
+
+<h2>5. Robustness</h2>
+<table>
+<tr><th>Specification</th><th>Countries</th><th>Years</th><th>Order</th><th>Local min</th><th>Local max</th></tr>
+<tr><td>Main</td><td>99</td><td>34</td><td>3</td><td>38.5</td><td>54.1</td></tr>
+<tr><td>Years up to 2010</td><td>54</td><td>21</td><td>0</td><td>–</td><td>–</td></tr>
+<tr><td>No outlier screen</td><td>129</td><td>34</td><td>3</td><td>38.2</td><td>57.7</td></tr>
+<tr><td>Forced linear</td><td>99</td><td>34</td><td>1</td><td>–</td><td>–</td></tr>
+<tr><td>Forced quadratic</td><td>99</td><td>34</td><td>2</td><td>24.3</td><td>–</td></tr>
+<tr><td>Forced cubic</td><td>99</td><td>34</td><td>3</td><td>38.6</td><td>54.4</td></tr>
+<tr><td>+ education quality</td><td>99</td><td>24</td><td>1</td><td>–</td><td>–</td></tr>
+<tr><td>+ capital-account openness</td><td>99</td><td>34</td><td>3</td><td>38.7</td><td>55.6</td></tr>
+</table>
+<div class="note">Table 3. Turning points of the average relationship (net Gini) across specifications. "Order" is the mean-group polynomial order; "–" means no turning point.</div>
+
+<figure><img src="../output/figures/fig3_robustness_turning_points.png"><figcaption>Figure 3. Turning points across specifications.</figcaption></figure>
+
+<p><b>Sample composition.</b> Keeping the outliers adds 30 countries but leaves the local minimum at 38.2. The local maximum moves to 57.7. Adding capital-account openness changes almost nothing. Fourteen countries are flagged as high-leverage: their β<sub>i</sub> is more than two standard deviations from the mean, their average Gini is in the top or bottom 5%, or their Cook's distance exceeds 4/N. Dropping them one at a time keeps the local minimum between 37.8 and 40.4 and the local maximum between 52.2 and 54.5 (Figure 4). The only exception is Namibia, the country with the highest Gini (65). Without it the cubic term loses significance and only the local minimum remains, at 39.5.</p>
+<p><b>Functional form.</b> Forcing a cubic in every year gives almost the same turning points as the general-to-specific rule (38.6 and 54.4). Forcing a linear or quadratic form misses the shape, which suggests the cubic is not an artefact of the selection rule.</p>
+<p><b>Time span and education.</b> The result does not survive two checks. Up to 2010 only 54 countries have 20 years of data, and in most years no polynomial term is significant. Education quality is available for fewer countries and only for 24 of the 34 years. With this control the relationship becomes linear and negative. Both checks shrink the sample substantially, so they cannot separate a genuine change in the relationship from a loss of power. Still, they are a reason for caution.</p>
+
+<figure><img src="../output/figures/fig4_leave_one_out.png"><figcaption>Figure 4. Turning points when each high-leverage country is dropped (dashed lines: main estimates).</figcaption></figure>
+
+<h2>6. Comparison with simpler estimators</h2>
+<p><b>Pooled fixed effects</b> (G&amp;R equation 1). A regression of ln GDP per capita on the Gini, the controls, a linear trend and country fixed effects, on the same restricted sample (2,452 observations, 95 countries), gives a small negative linear coefficient of −0.014 (p = 0.013). In the quadratic and cubic versions no polynomial term is significant. Imposing one slope on all countries averages out the non-linearity found by the two-step method.</p>
+<p><b>Banerjee–Duflo five-year panel.</b> Average annual growth over five-year periods (1991–95 to 2021–25) is regressed on the previous period's average Gini, with country and period fixed effects (588 observations, 134 countries). Neither the linear (0.16, p = 0.20) nor the quadratic specification finds a significant effect, consistent with Banerjee and Duflo's conclusion that panel growth regressions say little about the sign of the relationship.</p>
+
+<h2>7. Conclusion</h2>
+<p>Allowing the effect of inequality to differ across countries reveals a cubic relationship between the net Gini and income per capita. Inequality goes with lower income below a Gini of about 38, with higher income between 38 and 54, and with much lower income above 54. The shape is robust to outliers, to the polynomial selection rule and to dropping any single influential country. It is not robust to ending the sample in 2010 or to controlling for education quality. The most defensible conclusion is that the relationship is clearly not linear and that very high inequality is associated with lower income. The exact location of the turning points should be read with caution.</p>
+
+<h3>Data and code corrections</h3>
+<p>This is a rebuilt version of a group project. Rebuilding the pipeline from the raw files revealed two data problems, now corrected. First, the Republic of the Congo and Hong Kong had been lost because of name mismatches across sources; merging on ISO3 codes now matches every country. Second, the outlier filter had treated missing investment values as outliers, because Stata orders missing values above all numbers. This dropped 209 valid country-years. The robustness checks, which had not actually been run, are now fully run. The corrections move the main turning points by less than 0.2 Gini points.</p>
+
+<h2 class="refs-title">References</h2>
+<div class="refs">
+<p>Banerjee, A. and Duflo, E. (2003). Inequality and growth: what can the data say? <i>Journal of Economic Growth</i>, 8(3), 267–299.</p>
+<p>Chinn, M. and Ito, H. (2006). What matters for financial development? Capital controls, institutions, and interactions. <i>Journal of Development Economics</i>, 81(1), 163–192.</p>
+<p>Feenstra, R., Inklaar, R. and Timmer, M. (2015). The next generation of the Penn World Table. <i>American Economic Review</i>, 105(10), 3150–3182.</p>
+<p>Grigoli, F. and Robles, A. (2017). Inequality overhang. IMF Working Paper 17/76.</p>
+<p>Lee, H. and Lee, J.-W. (2025). An extended dataset of educational quality across countries (1970–2023). <i>Data</i>, 10(8), 130.</p>
+<p>Solt, F. (2020). Measuring income inequality across countries and over time: the Standardized World Income Inequality Database. <i>Social Science Quarterly</i>, 101(3), 1183–1199.</p>
+</div>
+
+</body>
+</html>
